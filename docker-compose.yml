@@ -1,0 +1,79 @@
+version: '3.8'
+
+# =============================================================
+# TicketHotel — Infrastructure Docker COMPLÈTE
+#
+# MODE DÉVELOPPEMENT (BDD seule, app lancée manuellement) :
+#   docker-compose up -d postgres pgadmin
+#   mvn spring-boot:run
+#
+# MODE PRODUCTION (tout en conteneurs) :
+#   docker-compose --profile full up -d
+#
+# Commandes utiles :
+#   Voir les logs    : docker-compose logs -f
+#   Arrêter          : docker-compose down
+#   Tout supprimer   : docker-compose down -v
+# =============================================================
+
+services:
+
+  # ── Base de données PostgreSQL ─────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: tickethotel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tickethotel
+      POSTGRES_USER: tickethotel
+      POSTGRES_PASSWORD: tickethotel123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tickethotel -d tickethotel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Interface graphique pour la BDD ───────────────────────────────
+  # Accès : http://localhost:5050
+  # Login : admin@tickethotel.com / admin123
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: tickethotel-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@tickethotel.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  # ── Application Spring Boot (mode production seulement) ───────────
+  # Activé uniquement avec : docker-compose --profile full up -d
+  app:
+    build: .
+    container_name: tickethotel-app
+    restart: unless-stopped
+    profiles: ["full"]   # N'est lancé qu'avec --profile full
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tickethotel
+      SPRING_DATASOURCE_USERNAME: tickethotel
+      SPRING_DATASOURCE_PASSWORD: tickethotel123
+      JWT_SECRET: "changez-ce-secret-en-production-minimum-32-caracteres"
+      JWT_EXPIRATION: "86400000"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  pgadmin_data:
