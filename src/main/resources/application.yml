@@ -8,6 +8,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update          # Crée/met à jour les tables automatiquement
+    defer-datasource-initialization: true
     show-sql: true              # Affiche les requêtes SQL dans la console (utile pour apprendre)
     properties:
       hibernate:
@@ -19,14 +20,14 @@ spring:
       mode: always              # Exécute data.sql au démarrage
 
 server:
-  port: 8080
+  port: 2626
 
 # Configuration JWT
 jwt:
   secret: "tickethotel-super-secret-key-changez-moi-en-production-2024"
   expiration: 86400000          # 24 heures en millisecondes
 
-# Swagger UI accessible ici : http://localhost:8080/swagger-ui.html
+# Swagger UI accessible ici : http://localhost:2626/swagger-ui.html
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

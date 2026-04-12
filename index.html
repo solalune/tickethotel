@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicketHotel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+  --bg: #0D0F14;
+  --bg2: #13161E;
+  --bg3: #1A1E2A;
+  --border: #252A38;
+  --border2: #2E3548;
+  --text: #E8EAF0;
+  --text2: #8B91A8;
+  --text3: #555D78;
+  --accent: #4F6EF7;
+  --accent2: #3D56D4;
+  --accent-glow: rgba(79,110,247,0.15);
+  --green: #22C55E;
+  --green-bg: rgba(34,197,94,0.1);
+  --yellow: #EAB308;
+  --yellow-bg: rgba(234,179,8,0.1);
+  --red: #EF4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --orange: #F97316;
+  --orange-bg: rgba(249,115,22,0.1);
+  --blue: #3B82F6;
+  --blue-bg: rgba(59,130,246,0.1);
+  --purple: #A855F7;
+  --purple-bg: rgba(168,85,247,0.1);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* Layout */
+.app { display: flex; height: 100vh; overflow: hidden; }
+.sidebar {
+  width: 240px; min-width: 240px; background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 0;
+  position: relative;
+  z-index: 10;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo h1 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.sidebar-logo h1 span { color: var(--accent); }
+.sidebar-logo p { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+  color: var(--text3); padding: 12px 10px 6px;
+  text-transform: uppercase;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius);
+  cursor: pointer; transition: all 0.15s;
+  color: var(--text2); font-size: 13.5px; font-weight: 500;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-glow); color: var(--accent);
+  border-color: rgba(79,110,247,0.2);
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--accent); color: white;
+  font-size: 10px; font-weight: 700; padding: 1px 6px;
+  border-radius: 20px; min-width: 18px; text-align: center;
+}
+
+.sidebar-footer {
+  padding: 14px 10px;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius);
+  background: var(--bg3); cursor: pointer;
+  transition: all 0.15s;
+}
+.user-card:hover { background: var(--border); }
+.user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center;
+  justify-content: center; font-size: 13px; font-weight: 700;
+  color: white; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-info .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info .role { font-size: 11px; color: var(--text3); }
+.logout-btn { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px; border-radius: 6px; }
+.logout-btn:hover { color: var(--red); background: var(--red-bg); }
+
+/* Main content */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 28px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); min-height: 64px;
+}
+.topbar h2 {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 700; color: var(--text);
+}
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.content { flex: 1; overflow-y: auto; padding: 28px; }
+
+/* Cards */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.card-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* Stats grid */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px;
+  display: flex; align-items: flex-start; gap: 14px;
+  transition: all 0.2s; cursor: default;
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.stat-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.stat-icon svg { width: 20px; height: 20px; }
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 800; line-height: 1;
+  margin-bottom: 4px; color: var(--text);
+}
+.stat-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; border: 1px solid transparent;
+  font-family: var(--font-body);
+  white-space: nowrap;
+}
+.btn svg { width: 14px; height: 14px; }
+.btn-primary {
+  background: var(--accent); color: white; border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent2); }
+.btn-secondary {
+  background: var(--bg3); color: var(--text); border-color: var(--border2);
+}
+.btn-secondary:hover { background: var(--border); }
+.btn-danger { background: var(--red-bg); color: var(--red); border-color: rgba(239,68,68,0.2); }
+.btn-danger:hover { background: var(--red); color: white; }
+.btn-ghost { background: none; color: var(--text2); border-color: transparent; }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Inputs */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text2); margin-bottom: 6px; letter-spacing: 0.3px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 9px 12px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--text); font-size: 13.5px;
+  font-family: var(--font-body); transition: all 0.15s;
+  outline: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.form-select { appearance: none; cursor: pointer; }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-input::placeholder { color: var(--text3); }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--text3);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:hover { background: var(--bg3); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 12px 14px; font-size: 13.5px; vertical-align: middle; }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-orange { background: var(--orange-bg); color: var(--orange); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+.badge-gray { background: var(--bg3); color: var(--text2); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+  animation: fadeIn 0.15s ease;
+}
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 24px;
+  width: 100%; max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  animation: slideUp 0.2s ease;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-wide { max-width: 640px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.modal-close { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px; border-radius: 6px; }
+.modal-close:hover { color: var(--text); background: var(--bg3); }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* Login page */
+.login-page {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; background: var(--bg);
+  position: relative; overflow: hidden;
+}
+.login-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(79,110,247,0.12) 0%, transparent 60%),
+              radial-gradient(ellipse 40% 40% at 80% 80%, rgba(168,85,247,0.06) 0%, transparent 50%);
+}
+.login-card {
+  position: relative; z-index: 1;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 40px;
+  width: 100%; max-width: 400px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+}
+.login-logo {
+  text-align: center; margin-bottom: 32px;
+}
+.login-logo h1 {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 800;
+  color: var(--text); letter-spacing: -1px;
+}
+.login-logo h1 span { color: var(--accent); }
+.login-logo p { font-size: 13px; color: var(--text2); margin-top: 6px; }
+.login-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+.login-demo {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 14px; margin-top: 20px;
+}
+.login-demo p { font-size: 11px; color: var(--text3); margin-bottom: 8px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.demo-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.demo-item:last-child { border-bottom: none; }
+.demo-item .role-badge { font-size: 10px; }
+.demo-fill { background: none; border: none; cursor: pointer; color: var(--accent); font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.demo-fill:hover { background: var(--accent-glow); }
+
+/* Alert */
+.alert {
+  padding: 10px 14px; border-radius: 8px;
+  font-size: 13px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.alert-error { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.alert-success { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+
+/* Empty state */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 60px 20px; color: var(--text3);
+  text-align: center;
+}
+.empty svg { width: 48px; height: 48px; margin-bottom: 14px; opacity: 0.4; }
+.empty p { font-size: 14px; color: var(--text2); margin-bottom: 4px; }
+.empty span { font-size: 12px; color: var(--text3); }
+
+/* Loading */
+.spinner {
+  width: 20px; height: 20px; border: 2px solid var(--border2);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.7s linear infinite; display: inline-block;
+}
+.loading-page {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; gap: 12px; color: var(--text2);
+}
+
+/* Ticket detail */
+.ticket-detail-header {
+  display: flex; align-items: flex-start; gap: 16px;
+  margin-bottom: 24px;
+}
+.ticket-id {
+  font-family: var(--font-display); font-size: 13px;
+  color: var(--text3); font-weight: 700; letter-spacing: 1px;
+}
+.ticket-title-big {
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+  color: var(--text); line-height: 1.3;
+}
+.ticket-meta {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 10px; align-items: center;
+}
+.ticket-meta-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--text3);
+}
+.ticket-meta-item svg { width: 13px; height: 13px; }
+
+.comments-section { margin-top: 28px; }
+.comments-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--text2); }
+.comment {
+  display: flex; gap: 12px; margin-bottom: 16px;
+}
+.comment-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  flex-shrink: 0; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 700;
+}
+.comment-body {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px;
+}
+.comment-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+}
+.comment-author { font-size: 12px; font-weight: 700; }
+.comment-date { font-size: 11px; color: var(--text3); }
+.comment-text { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+.comment-input-area {
+  display: flex; gap: 10px; margin-top: 16px; align-items: flex-start;
+}
+
+/* Search/filter bar */
+.filter-bar {
+  display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+  align-items: center;
+}
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text3); }
+.search-input { padding-left: 34px !important; }
+.filter-select { min-width: 140px; }
+
+/* Plan badges */
+.plan-basic { background: var(--green-bg); color: var(--green); }
+.plan-pro { background: var(--blue-bg); color: var(--blue); }
+.plan-enterprise { background: var(--purple-bg); color: var(--purple); }
+
+/* Grid layouts */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* Progress bar */
+.progress-bar { height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+/* Tooltip badge */
+.limit-info { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* Report chart bars */
+.chart-bar-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.chart-bar-label { width: 90px; font-size: 12px; color: var(--text2); text-align: right; }
+.chart-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 20px; overflow: hidden; }
+.chart-bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 700; color: white; transition: width 0.5s ease; }
+.chart-bar-count { width: 30px; font-size: 12px; font-weight: 600; color: var(--text); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useContext, createContext, useRef } = React;
+
+// ─── API CONFIG ───────────────────────────────────────────────────────────────
+const API_BASE = 'http://localhost:8080';
+
+const api = {
+  async request(method, path, data = null, token = null) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(`${API_BASE}${path}`, {
+      method, headers,
+      body: data ? JSON.stringify(data) : undefined
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Erreur réseau' }));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    if (res.status === 204) return null;
+    return res.json();
+  },
+  get: (path, token) => api.request('GET', path, null, token),
+  post: (path, data, token) => api.request('POST', path, data, token),
+  patch: (path, data, token) => api.request('PATCH', path, data, token),
+  delete: (path, token) => api.request('DELETE', path, null, token),
+};
+
+// ─── AUTH CONTEXT ─────────────────────────────────────────────────────────────
+const AuthContext = createContext(null);
+const useAuth = () => useContext(AuthContext);
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('th_user')); } catch { return null; }
+  });
+  const [token, setToken] = useState(() => localStorage.getItem('th_token') || null);
+
+  const login = (userData, tokenData) => {
+    setUser(userData); setToken(tokenData);
+    localStorage.setItem('th_user', JSON.stringify(userData));
+    localStorage.setItem('th_token', tokenData);
+  };
+  const logout = () => {
+    setUser(null); setToken(null);
+    localStorage.removeItem('th_user'); localStorage.removeItem('th_token');
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, token, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// ─── ICONS (SVG inline) ───────────────────────────────────────────────────────
+const Icon = {
+  Ticket: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2z"/></svg>,
+  Users: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>,
+  Hotel: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+  Chart: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+  Plus: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  Search: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  X: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  Check: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
+  Arrow: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>,
+  Back: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>,
+  Clock: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+  User: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+  Tag: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+  Send: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+  Star: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  Shield: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+  LogOut: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>,
+  Refresh: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>,
+  AlertCircle: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+};
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+const statusConfig = {
+  OPEN:        { label: 'Ouvert',      cls: 'badge-yellow' },
+  ASSIGNED:    { label: 'Assigné',     cls: 'badge-blue' },
+  IN_PROGRESS: { label: 'En cours',    cls: 'badge-orange' },
+  RESOLVED:    { label: 'Résolu',      cls: 'badge-green' },
+  CLOSED:      { label: 'Fermé',       cls: 'badge-gray' },
+};
+const roleConfig = {
+  SUPER_ADMIN: { label: 'Super Admin', cls: 'badge-purple' },
+  HOTEL_ADMIN: { label: 'Admin',       cls: 'badge-blue' },
+  TECHNICIAN:  { label: 'Technicien',  cls: 'badge-orange' },
+  CLIENT:      { label: 'Client',      cls: 'badge-green' },
+};
+const planConfig = {
+  BASIC:      { cls: 'badge plan-basic' },
+  PRO:        { cls: 'badge plan-pro' },
+  ENTERPRISE: { cls: 'badge plan-enterprise' },
+};
+const StatusBadge = ({ status }) => {
+  const c = statusConfig[status] || { label: status, cls: 'badge-gray' };
+  return <span className={`badge ${c.cls}`}>{c.label}</span>;
+};
+const RoleBadge = ({ role }) => {
+  const c = roleConfig[role] || { label: role, cls: 'badge-gray' };
+  return <span className={`badge ${c.cls}`}>{c.label}</span>;
+};
+const initials = (firstName = '', lastName = '') => `${firstName[0] || ''}${lastName[0] || ''}`.toUpperCase();
+const avatarColors = ['#4F6EF7','#A855F7','#22C55E','#F97316','#EF4444','#3B82F6','#EAB308'];
+const getAvatarColor = (str) => avatarColors[(str || '').charCodeAt(0) % avatarColors.length];
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const fmtDateShort = (d) => d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '—';
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function Modal({ open, onClose, title, children, wide }) {
+  if (!open) return null;
+  return (
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className={`modal ${wide ? 'modal-wide' : ''}`}>
+        <div className="modal-header">
+          <span className="modal-title">{title}</span>
+          <button className="modal-close" onClick={onClose}><Icon.X /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ─── LOGIN PAGE ───────────────────────────────────────────────────────────────
+function LoginPage() {
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const demos = [
+    { role: 'SUPER_ADMIN', email: 'superadmin@tickethotel.com', password: 'Admin1234!', label: 'Super Admin' },
+    { role: 'HOTEL_ADMIN', email: 'marie.dupont@hoteldulac.fr', password: 'Admin1234!', label: 'Hotel Admin' },
+    { role: 'TECHNICIAN', email: 'pierre.martin@hoteldulac.fr', password: 'Tech1234!', label: 'Technicien' },
+    { role: 'CLIENT', email: 'jean.bernard@gmail.com', password: 'Client1234!', label: 'Client' },
+  ];
+
+  const handleLogin = async (e) => {
+    e?.preventDefault();
+    setLoading(true); setError('');
+    try {
+      const data = await api.post('/auth/login', { email, password });
+      login({ email: data.email, role: data.role, hotelId: data.hotelId, firstName: data.firstName, lastName: data.lastName }, data.token);
+    } catch (err) {
+      setError(err.message || 'Connexion échouée');
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <div className="login-page">
+      <div className="login-bg" />
+      <div className="login-card">
+        <div className="login-logo">
+          <h1>Ticket<span>Hotel</span></h1>
+          <p>Plateforme SaaS de gestion d'incidents</p>
+        </div>
+        {error && <div className="alert alert-error"><Icon.AlertCircle />{error}</div>}
+        <form onSubmit={handleLogin}>
+          <div className="form-group">
+            <label className="form-label">Email</label>
+            <input className="form-input" type="email" placeholder="votre@email.com"
+              value={email} onChange={e => setEmail(e.target.value)} required />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Mot de passe</label>
+            <input className="form-input" type="password" placeholder="••••••••"
+              value={password} onChange={e => setPassword(e.target.value)} required />
+          </div>
+          <button type="submit" className="btn btn-primary" style={{width:'100%', justifyContent:'center', padding:'11px'}} disabled={loading}>
+            {loading ? <span className="spinner" style={{width:16,height:16}} /> : 'Se connecter'}
+          </button>
+        </form>
+        <div className="login-demo">
+          <p>Comptes de démonstration</p>
+          {demos.map(d => (
+            <div key={d.role} className="demo-item">
+              <span style={{display:'flex',alignItems:'center',gap:8}}>
+                <RoleBadge role={d.role} /><span style={{color:'var(--text2)',fontSize:12}}>{d.email}</span>
+              </span>
+              <button className="demo-fill" onClick={() => { setEmail(d.email); setPassword(d.password); }}>
+                Remplir
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+function Sidebar({ page, setPage }) {
+  const { user, logout } = useAuth();
+  const role = user?.role;
+  const nav = [];
+
+  if (role === 'SUPER_ADMIN') {
+    nav.push({ id: 'hotels', icon: <Icon.Hotel />, label: 'Hôtels' });
+  }
+  if (role === 'HOTEL_ADMIN') {
+    nav.push({ id: 'dashboard', icon: <Icon.Chart />, label: 'Dashboard' });
+    nav.push({ id: 'tickets', icon: <Icon.Ticket />, label: 'Tickets' });
+    nav.push({ id: 'users', icon: <Icon.Users />, label: 'Utilisateurs' });
+    nav.push({ id: 'reports', icon: <Icon.Star />, label: 'Rapports' });
+  }
+  if (role === 'TECHNICIAN') {
+    nav.push({ id: 'tickets', icon: <Icon.Ticket />, label: 'Mes tickets' });
+  }
+  if (role === 'CLIENT') {
+    nav.push({ id: 'tickets', icon: <Icon.Ticket />, label: 'Mes tickets' });
+  }
+
+  return (
+    <div className="sidebar">
+      <div className="sidebar-logo">
+        <h1>Ticket<span>Hotel</span></h1>
+        <p>Gestion d'incidents</p>
+      </div>
+      <nav className="sidebar-nav">
+        {nav.map(item => (
+          <div key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`}
+            onClick={() => setPage(item.id)}>
+            {item.icon}{item.label}
+          </div>
+        ))}
+      </nav>
+      <div className="sidebar-footer">
+        <div className="user-card">
+          <div className="user-avatar" style={{background: getAvatarColor(user?.email)}}>
+            {initials(user?.firstName, user?.lastName) || user?.email?.[0]?.toUpperCase()}
+          </div>
+          <div className="user-info">
+            <div className="name">{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.email}</div>
+            <div className="role">{roleConfig[role]?.label || role}</div>
+          </div>
+          <button className="logout-btn" onClick={logout} title="Déconnexion">
+            <Icon.LogOut />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── TICKET BADGE STATUS ──────────────────────────────────────────────────────
+// ─── TICKETS LIST ─────────────────────────────────────────────────────────────
+function TicketRow({ ticket, onClick }) {
+  return (
+    <tr onClick={() => onClick(ticket)} style={{cursor:'pointer'}}>
+      <td><span style={{fontFamily:'var(--font-display)',fontSize:12,color:'var(--text3)',fontWeight:700}}>#{ticket.id}</span></td>
+      <td>
+        <div style={{fontWeight:600,color:'var(--text)',fontSize:13.5}}>{ticket.title}</div>
+        {ticket.description && <div style={{fontSize:12,color:'var(--text3)',marginTop:2,maxWidth:320,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ticket.description}</div>}
+      </td>
+      <td><StatusBadge status={ticket.status} /></td>
+      <td><span style={{fontSize:12,color:'var(--text2)'}}>{ticket.assignedTo ? `${ticket.assignedTo.firstName} ${ticket.assignedTo.lastName}` : <span style={{color:'var(--text3)'}}>—</span>}</span></td>
+      <td><span style={{fontSize:12,color:'var(--text3)'}}>{fmtDateShort(ticket.createdAt)}</span></td>
+    </tr>
+  );
+}
+
+function TicketDetail({ ticket: initialTicket, onBack, onUpdate }) {
+  const { user, token } = useAuth();
+  const [ticket, setTicket] = useState(initialTicket);
+  const [comment, setComment] = useState('');
+  const [sending, setSending] = useState(false);
+  const [statusLoading, setStatusLoading] = useState(false);
+  const [assignModal, setAssignModal] = useState(false);
+  const [technicians, setTechnicians] = useState([]);
+  const [selectedTech, setSelectedTech] = useState('');
+  const commentsEndRef = useRef(null);
+
+  const loadTicket = async () => {
+    const t = await api.get(`/tickets/${ticket.id}`, token);
+    setTicket(t);
+    onUpdate && onUpdate(t);
+  };
+  useEffect(() => { loadTicket(); }, []);
+
+  const sendComment = async () => {
+    if (!comment.trim()) return;
+    setSending(true);
+    try {
+      await api.post(`/tickets/${ticket.id}/comments`, { content: comment }, token);
+      setComment('');
+      await loadTicket();
+    } finally { setSending(false); }
+  };
+
+  const changeStatus = async (status) => {
+    setStatusLoading(true);
+    try {
+      await api.patch(`/tickets/${ticket.id}/status`, { status }, token);
+      await loadTicket();
+    } finally { setStatusLoading(false); }
+  };
+
+  const openAssign = async () => {
+    const users = await api.get(`/hotels/${user.hotelId}/users`, token);
+    setTechnicians(users.filter(u => u.role === 'TECHNICIAN' && u.active));
+    setAssignModal(true);
+  };
+
+  const doAssign = async () => {
+    if (!selectedTech) return;
+    await api.patch(`/tickets/${ticket.id}/assign`, { technicianId: parseInt(selectedTech) }, token);
+    setAssignModal(false);
+    await loadTicket();
+  };
+
+  const nextStatuses = {
+    OPEN: [],
+    ASSIGNED: ['IN_PROGRESS'],
+    IN_PROGRESS: ['RESOLVED'],
+    RESOLVED: ['CLOSED'],
+    CLOSED: ['OPEN'],
+  };
+  const statusLabels = { IN_PROGRESS: 'Prendre en charge', RESOLVED: 'Marquer résolu', CLOSED: 'Fermer', OPEN: 'Rouvrir' };
+
+  const canAssign = user.role === 'HOTEL_ADMIN' && (ticket.status === 'OPEN' || ticket.status === 'ASSIGNED');
+  const canChangeStatus = user.role !== 'CLIENT';
+  const available = nextStatuses[ticket.status] || [];
+
+  return (
+    <div>
+      <button className="btn btn-ghost btn-sm" style={{marginBottom:16}} onClick={onBack}>
+        <Icon.Back /> Retour
+      </button>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:20,alignItems:'start'}}>
+        {/* LEFT */}
+        <div>
+          <div className="card">
+            <div className="ticket-detail-header">
+              <div style={{flex:1}}>
+                <div className="ticket-id">TICKET #{ticket.id}</div>
+                <div className="ticket-title-big">{ticket.title}</div>
+                <div className="ticket-meta">
+                  <StatusBadge status={ticket.status} />
+                  <span className="ticket-meta-item"><Icon.Clock />{fmtDate(ticket.createdAt)}</span>
+                  <span className="ticket-meta-item"><Icon.User />{ticket.createdBy?.firstName} {ticket.createdBy?.lastName}</span>
+                  {ticket.hotelName && <span className="ticket-meta-item"><Icon.Hotel />{ticket.hotelName}</span>}
+                </div>
+              </div>
+            </div>
+            {ticket.description && (
+              <div>
+                <div style={{fontSize:12,fontWeight:600,color:'var(--text3)',marginBottom:8,letterSpacing:'0.5px',textTransform:'uppercase'}}>Description</div>
+                <p style={{color:'var(--text)',lineHeight:1.7,fontSize:14}}>{ticket.description}</p>
+              </div>
+            )}
+            {/* Comments */}
+            <div className="comments-section">
+              <div className="comments-title">Commentaires ({ticket.comments?.length || 0})</div>
+              {ticket.comments?.length === 0 && <div style={{color:'var(--text3)',fontSize:13,fontStyle:'italic'}}>Aucun commentaire pour le moment.</div>}
+              {ticket.comments?.map(c => (
+                <div key={c.id} className="comment">
+                  <div className="comment-avatar" style={{background: getAvatarColor(c.authorName), color:'white'}}>
+                    {(c.authorName || 'U')[0].toUpperCase()}
+                  </div>
+                  <div className="comment-body">
+                    <div className="comment-header">
+                      <span className="comment-author">{c.authorName}</span>
+                      <span className="comment-date">{fmtDate(c.createdAt)}</span>
+                    </div>
+                    <div className="comment-text">{c.content}</div>
+                  </div>
+                </div>
+              ))}
+              <div className="comment-input-area">
+                <div className="comment-avatar" style={{background: getAvatarColor(user.email), color:'white', marginTop:2}}>
+                  {initials(user.firstName, user.lastName) || user.email?.[0]?.toUpperCase()}
+                </div>
+                <div style={{flex:1,display:'flex',gap:8}}>
+                  <textarea className="form-textarea" placeholder="Ajouter un commentaire..."
+                    value={comment} onChange={e => setComment(e.target.value)}
+                    style={{flex:1,minHeight:60}} onKeyDown={e => e.ctrlKey && e.key === 'Enter' && sendComment()} />
+                  <button className="btn btn-primary" onClick={sendComment} disabled={sending || !comment.trim()} style={{alignSelf:'flex-end'}}>
+                    {sending ? <span className="spinner" style={{width:14,height:14}} /> : <Icon.Send />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* RIGHT */}
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          {/* Actions */}
+          {(canAssign || (canChangeStatus && available.length > 0)) && (
+            <div className="card">
+              <div className="card-title" style={{marginBottom:12}}>Actions</div>
+              {canAssign && (
+                <button className="btn btn-secondary" style={{width:'100%',justifyContent:'center',marginBottom:8}} onClick={openAssign}>
+                  <Icon.User /> Assigner un technicien
+                </button>
+              )}
+              {canChangeStatus && available.map(s => (
+                <button key={s} className="btn btn-primary" style={{width:'100%',justifyContent:'center',marginBottom:8}}
+                  onClick={() => changeStatus(s)} disabled={statusLoading}>
+                  {statusLoading ? <span className="spinner" style={{width:14,height:14}} /> : <Icon.Check />}
+                  {statusLabels[s]}
+                </button>
+              ))}
+            </div>
+          )}
+          {/* Details */}
+          <div className="card">
+            <div className="card-title" style={{marginBottom:14}}>Détails</div>
+            {[
+              ['Statut', <StatusBadge status={ticket.status} />],
+              ['Créé par', `${ticket.createdBy?.firstName || ''} ${ticket.createdBy?.lastName || ''}`],
+              ['Assigné à', ticket.assignedTo ? `${ticket.assignedTo.firstName} ${ticket.assignedTo.lastName}` : '—'],
+              ['Créé le', fmtDate(ticket.createdAt)],
+              ['Mis à jour', ticket.updatedAt ? fmtDate(ticket.updatedAt) : '—'],
+              ['Résolu le', ticket.resolvedAt ? fmtDate(ticket.resolvedAt) : '—'],
+            ].map(([k, v]) => (
+              <div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+                <span style={{fontSize:12,color:'var(--text3)'}}>{k}</span>
+                <span style={{fontSize:13,fontWeight:500}}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <Modal open={assignModal} onClose={() => setAssignModal(false)} title="Assigner le ticket">
+        <div className="form-group">
+          <label className="form-label">Choisir un technicien</label>
+          <select className="form-select" value={selectedTech} onChange={e => setSelectedTech(e.target.value)}>
+            <option value="">-- Sélectionner --</option>
+            {technicians.map(t => <option key={t.id} value={t.id}>{t.firstName} {t.lastName} ({t.email})</option>)}
+          </select>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-secondary" onClick={() => setAssignModal(false)}>Annuler</button>
+          <button className="btn btn-primary" onClick={doAssign} disabled={!selectedTech}>Assigner</button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+function TicketsPage() {
+  const { user, token } = useAuth();
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+  const [modal, setModal] = useState(false);
+  const [search, setSearch] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
+  const [form, setForm] = useState({ title: '', description: '' });
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try { setTickets(await api.get('/tickets', token)); }
+    finally { setLoading(false); }
+  }, [token]);
+  useEffect(() => { load(); }, [load]);
+
+  const createTicket = async () => {
+    if (!form.title.trim()) return;
+    setCreating(true); setError('');
+    try {
+      await api.post('/tickets', form, token);
+      setModal(false); setForm({ title: '', description: '' });
+      await load();
+    } catch (e) { setError(e.message); }
+    finally { setCreating(false); }
+  };
+
+  const filtered = tickets.filter(t => {
+    const q = search.toLowerCase();
+    const matchSearch = !q || t.title.toLowerCase().includes(q) || String(t.id).includes(q);
+    const matchStatus = !filterStatus || t.status === filterStatus;
+    return matchSearch && matchStatus;
+  });
+
+  if (selected) return <TicketDetail ticket={selected} onBack={() => setSelected(null)} onUpdate={t => setSelected(t)} />;
+
+  return (
+    <div>
+      <div className="filter-bar">
+        <div className="search-wrap">
+          <Icon.Search />
+          <input className="form-input search-input" placeholder="Rechercher un ticket..."
+            value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        <select className="form-select filter-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+          <option value="">Tous les statuts</option>
+          {Object.entries(statusConfig).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </select>
+        {(user.role !== 'SUPER_ADMIN') && (
+          <button className="btn btn-primary" onClick={() => setModal(true)}><Icon.Plus /> Nouveau ticket</button>
+        )}
+      </div>
+      <div className="card" style={{padding:0}}>
+        {loading ? <div className="loading-page" style={{height:200}}><span className="spinner" /></div> :
+        filtered.length === 0 ? (
+          <div className="empty">
+            <Icon.Ticket />
+            <p>Aucun ticket trouvé</p>
+            <span>{search || filterStatus ? 'Modifiez vos filtres' : 'Créez votre premier ticket'}</span>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr>
+                <th>ID</th><th>Titre</th><th>Statut</th><th>Technicien</th><th>Date</th>
+              </tr></thead>
+              <tbody>
+                {filtered.map(t => <TicketRow key={t.id} ticket={t} onClick={setSelected} />)}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <Modal open={modal} onClose={() => { setModal(false); setError(''); }} title="Nouveau ticket">
+        {error && <div className="alert alert-error"><Icon.AlertCircle />{error}</div>}
+        <div className="form-group">
+          <label className="form-label">Titre *</label>
+          <input className="form-input" placeholder="Ex: Climatisation en panne chambre 204"
+            value={form.title} onChange={e => setForm(f => ({...f, title: e.target.value}))} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Description</label>
+          <textarea className="form-textarea" placeholder="Décrivez le problème en détail..."
+            value={form.description} onChange={e => setForm(f => ({...f, description: e.target.value}))} />
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-secondary" onClick={() => setModal(false)}>Annuler</button>
+          <button className="btn btn-primary" onClick={createTicket} disabled={creating || !form.title.trim()}>
+            {creating ? <span className="spinner" style={{width:14,height:14}} /> : <Icon.Plus />} Créer
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+// ─── USERS PAGE ───────────────────────────────────────────────────────────────
+function UsersPage() {
+  const { user, token } = useAuth();
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({ firstName:'', lastName:'', email:'', password:'', role:'CLIENT' });
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try { setUsers(await api.get(`/hotels/${user.hotelId}/users`, token)); }
+    finally { setLoading(false); }
+  }, [token, user.hotelId]);
+  useEffect(() => { load(); }, [load]);
+
+  const createUser = async () => {
+    setCreating(true); setError('');
+    try {
+      await api.post(`/hotels/${user.hotelId}/users`, form, token);
+      setModal(false); setForm({ firstName:'', lastName:'', email:'', password:'', role:'CLIENT' });
+      await load();
+    } catch (e) { setError(e.message); }
+    finally { setCreating(false); }
+  };
+
+  const toggleUser = async (uid) => {
+    await api.patch(`/hotels/${user.hotelId}/users/${uid}/toggle`, {}, token);
+    await load();
+  };
+
+  const filtered = users.filter(u => {
+    const q = search.toLowerCase();
+    return !q || u.email.toLowerCase().includes(q) || `${u.firstName} ${u.lastName}`.toLowerCase().includes(q);
+  });
+
+  return (
+    <div>
+      <div className="filter-bar">
+        <div className="search-wrap">
+          <Icon.Search />
+          <input className="form-input search-input" placeholder="Rechercher un utilisateur..."
+            value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        <button className="btn btn-primary" onClick={() => setModal(true)}><Icon.Plus /> Nouvel utilisateur</button>
+      </div>
+      <div className="card" style={{padding:0}}>
+        {loading ? <div className="loading-page" style={{height:200}}><span className="spinner" /></div> :
+        filtered.length === 0 ? (
+          <div className="empty"><Icon.Users /><p>Aucun utilisateur</p></div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Depuis</th><th>Action</th></tr></thead>
+              <tbody>
+                {filtered.map(u => (
+                  <tr key={u.id}>
+                    <td>
+                      <div style={{display:'flex',alignItems:'center',gap:10}}>
+                        <div style={{width:32,height:32,borderRadius:'50%',background:getAvatarColor(u.email),display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'white',flexShrink:0}}>
+                          {initials(u.firstName, u.lastName)}
+                        </div>
+                        <span style={{fontWeight:600}}>{u.firstName} {u.lastName}</span>
+                      </div>
+                    </td>
+                    <td><span style={{color:'var(--text2)',fontSize:13}}>{u.email}</span></td>
+                    <td><RoleBadge role={u.role} /></td>
+                    <td>
+                      <span className={`badge ${u.active ? 'badge-green' : 'badge-red'}`}>
+                        {u.active ? 'Actif' : 'Inactif'}
+                      </span>
+                    </td>
+                    <td><span style={{fontSize:12,color:'var(--text3)'}}>{fmtDateShort(u.createdAt)}</span></td>
+                    <td>
+                      <button className={`btn btn-sm ${u.active ? 'btn-danger' : 'btn-secondary'}`}
+                        onClick={() => toggleUser(u.id)}>
+                        {u.active ? 'Désactiver' : 'Activer'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <Modal open={modal} onClose={() => { setModal(false); setError(''); }} title="Nouvel utilisateur">
+        {error && <div className="alert alert-error"><Icon.AlertCircle />{error}</div>}
+        <div className="grid-2">
+          <div className="form-group">
+            <label className="form-label">Prénom *</label>
+            <input className="form-input" value={form.firstName} onChange={e => setForm(f=>({...f,firstName:e.target.value}))} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Nom *</label>
+            <input className="form-input" value={form.lastName} onChange={e => setForm(f=>({...f,lastName:e.target.value}))} />
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Email *</label>
+          <input className="form-input" type="email" value={form.email} onChange={e => setForm(f=>({...f,email:e.target.value}))} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Mot de passe *</label>
+          <input className="form-input" type="password" placeholder="8 caractères minimum" value={form.password} onChange={e => setForm(f=>({...f,password:e.target.value}))} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Rôle *</label>
+          <select className="form-select" value={form.role} onChange={e => setForm(f=>({...f,role:e.target.value}))}>
+            <option value="CLIENT">Client</option>
+            <option value="TECHNICIAN">Technicien</option>
+            <option value="HOTEL_ADMIN">Admin Hôtel</option>
+          </select>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-secondary" onClick={() => setModal(false)}>Annuler</button>
+          <button className="btn btn-primary" onClick={createUser} disabled={creating}>
+            {creating ? <span className="spinner" style={{width:14,height:14}} /> : <Icon.Plus />} Créer
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+// ─── HOTELS PAGE (SUPER_ADMIN) ────────────────────────────────────────────────
+function HotelsPage() {
+  const { token } = useAuth();
+  const [hotels, setHotels] = useState([]);
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [subModal, setSubModal] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState(null);
+  const [form, setForm] = useState({ name:'', email:'', phone:'', address:'', planId:'' });
+  const [subForm, setSubForm] = useState({ planId:'', status:'' });
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [h, p] = await Promise.all([api.get('/hotels', token), api.get('/hotels/1/plans', token).catch(() => [])]);
+      setHotels(h);
+      // On récupère les plans depuis le premier hôtel ou on les code en dur
+      setPlans([{id:1,name:'BASIC'},{id:2,name:'PRO'},{id:3,name:'ENTERPRISE'}]);
+    } finally { setLoading(false); }
+  }, [token]);
+  useEffect(() => { load(); }, [load]);
+
+  const createHotel = async () => {
+    setCreating(true); setError('');
+    try {
+      await api.post('/hotels', {...form, planId: parseInt(form.planId)}, token);
+      setModal(false); setForm({ name:'', email:'', phone:'', address:'', planId:'' });
+      await load();
+    } catch (e) { setError(e.message); }
+    finally { setCreating(false); }
+  };
+
+  const updateSub = async () => {
+    if (!selectedHotel?.subscription?.id) return;
+    const body = {};
+    if (subForm.planId) body.planId = parseInt(subForm.planId);
+    if (subForm.status) body.status = subForm.status;
+    await api.patch(`/hotels/subscriptions/${selectedHotel.subscription.id}`, body, token);
+    setSubModal(false);
+    await load();
+  };
+
+  const filtered = hotels.filter(h => {
+    const q = search.toLowerCase();
+    return !q || h.name.toLowerCase().includes(q) || h.email.toLowerCase().includes(q);
+  });
+
+  const openSubModal = (hotel) => { setSelectedHotel(hotel); setSubForm({planId:'',status:''}); setSubModal(true); };
+
+  const planBadge = (name) => {
+    const cls = planConfig[name]?.cls || 'badge badge-gray';
+    return <span className={cls}>{name}</span>;
+  };
+  const subStatusBadge = (status) => {
+    const m = {ACTIVE:'badge-green',EXPIRED:'badge-yellow',SUSPENDED:'badge-red'};
+    return <span className={`badge ${m[status]||'badge-gray'}`}>{status}</span>;
+  };
+
+  return (
+    <div>
+      <div className="filter-bar">
+        <div className="search-wrap">
+          <Icon.Search />
+          <input className="form-input search-input" placeholder="Rechercher un hôtel..."
+            value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        <button className="btn btn-primary" onClick={() => setModal(true)}><Icon.Plus /> Nouvel hôtel</button>
+      </div>
+      <div className="card" style={{padding:0}}>
+        {loading ? <div className="loading-page" style={{height:200}}><span className="spinner" /></div> :
+        filtered.length === 0 ? <div className="empty"><Icon.Hotel /><p>Aucun hôtel</p></div> : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Hôtel</th><th>Email</th><th>Plan</th><th>Abonnement</th><th>Expire le</th><th>Action</th></tr></thead>
+              <tbody>
+                {filtered.map(h => (
+                  <tr key={h.id}>
+                    <td>
+                      <div style={{display:'flex',alignItems:'center',gap:10}}>
+                        <div style={{width:34,height:34,borderRadius:8,background:getAvatarColor(h.name),display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:700,color:'white',flexShrink:0}}>
+                          {h.name[0].toUpperCase()}
+                        </div>
+                        <div>
+                          <div style={{fontWeight:600}}>{h.name}</div>
+                          <div style={{fontSize:11,color:'var(--text3)'}}>{h.phone || '—'}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span style={{fontSize:13,color:'var(--text2)'}}>{h.email}</span></td>
+                    <td>{h.subscription ? planBadge(h.subscription.planName) : <span className="badge badge-gray">—</span>}</td>
+                    <td>{h.subscription ? subStatusBadge(h.subscription.status) : <span className="badge badge-gray">—</span>}</td>
+                    <td><span style={{fontSize:12,color:'var(--text3)'}}>{h.subscription?.endDate ? new Date(h.subscription.endDate).toLocaleDateString('fr-FR') : '—'}</span></td>
+                    <td>
+                      <button className="btn btn-secondary btn-sm" onClick={() => openSubModal(h)}>Gérer abonnement</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      {/* Create hotel modal */}
+      <Modal open={modal} onClose={() => { setModal(false); setError(''); }} title="Créer un hôtel" wide>
+        {error && <div className="alert alert-error"><Icon.AlertCircle />{error}</div>}
+        <div className="grid-2">
+          <div className="form-group">
+            <label className="form-label">Nom de l'hôtel *</label>
+            <input className="form-input" placeholder="Hôtel du Lac" value={form.name} onChange={e => setForm(f=>({...f,name:e.target.value}))} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Email *</label>
+            <input className="form-input" type="email" value={form.email} onChange={e => setForm(f=>({...f,email:e.target.value}))} />
+          </div>
+        </div>
+        <div className="grid-2">
+          <div className="form-group">
+            <label className="form-label">Téléphone</label>
+            <input className="form-input" placeholder="01 23 45 67 89" value={form.phone} onChange={e => setForm(f=>({...f,phone:e.target.value}))} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Plan d'abonnement *</label>
+            <select className="form-select" value={form.planId} onChange={e => setForm(f=>({...f,planId:e.target.value}))}>
+              <option value="">-- Choisir --</option>
+              <option value="1">BASIC — 49€/mois (5 users, 100 tickets)</option>
+              <option value="2">PRO — 99€/mois (20 users, illimité)</option>
+              <option value="3">ENTERPRISE — 199€/mois (illimité)</option>
+            </select>
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Adresse</label>
+          <input className="form-input" value={form.address} onChange={e => setForm(f=>({...f,address:e.target.value}))} />
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-secondary" onClick={() => setModal(false)}>Annuler</button>
+          <button className="btn btn-primary" onClick={createHotel} disabled={creating || !form.name || !form.email || !form.planId}>
+            {creating ? <span className="spinner" style={{width:14,height:14}} /> : <Icon.Plus />} Créer
+          </button>
+        </div>
+      </Modal>
+      {/* Sub modal */}
+      <Modal open={subModal} onClose={() => setSubModal(false)} title={`Abonnement — ${selectedHotel?.name}`}>
+        {selectedHotel?.subscription && (
+          <div style={{background:'var(--bg3)',borderRadius:8,padding:14,marginBottom:16}}>
+            <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+              <span>Plan actuel : {planBadge(selectedHotel.subscription.planName)}</span>
+              <span>Statut : {subStatusBadge(selectedHotel.subscription.status)}</span>
+            </div>
+            <div style={{fontSize:12,color:'var(--text3)',marginTop:8}}>
+              Du {new Date(selectedHotel.subscription.startDate).toLocaleDateString('fr-FR')} au {new Date(selectedHotel.subscription.endDate).toLocaleDateString('fr-FR')}
+            </div>
+          </div>
+        )}
+        <div className="form-group">
+          <label className="form-label">Changer de plan</label>
+          <select className="form-select" value={subForm.planId} onChange={e => setSubForm(f=>({...f,planId:e.target.value}))}>
+            <option value="">-- Ne pas changer --</option>
+            <option value="1">BASIC — 49€/mois</option>
+            <option value="2">PRO — 99€/mois</option>
+            <option value="3">ENTERPRISE — 199€/mois</option>
+          </select>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Changer le statut</label>
+          <select className="form-select" value={subForm.status} onChange={e => setSubForm(f=>({...f,status:e.target.value}))}>
+            <option value="">-- Ne pas changer --</option>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="SUSPENDED">SUSPENDED</option>
+            <option value="EXPIRED">EXPIRED</option>
+          </select>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-secondary" onClick={() => setSubModal(false)}>Annuler</button>
+          <button className="btn btn-primary" onClick={updateSub}>Mettre à jour</button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+// ─── REPORTS PAGE ─────────────────────────────────────────────────────────────
+function ReportsPage() {
+  const { token } = useAuth();
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.get('/reports/summary', token)
+      .then(setReport)
+      .catch(e => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  if (loading) return <div className="loading-page"><span className="spinner" /></div>;
+  if (error) return <div className="alert alert-error"><Icon.AlertCircle />{error}</div>;
+  if (!report) return null;
+
+  const chartData = [
+    { label: 'Ouverts', value: report.openTickets, color: '#EAB308', total: report.totalTickets },
+    { label: 'En cours', value: report.inProgressTickets, color: '#F97316', total: report.totalTickets },
+    { label: 'Résolus', value: report.resolvedTickets, color: '#22C55E', total: report.totalTickets },
+    { label: 'Fermés', value: report.closedTickets, color: '#6B7280', total: report.totalTickets },
+  ];
+
+  return (
+    <div>
+      <div className="stats-grid">
+        {[
+          { label: 'Tickets total', value: report.totalTickets, color: '#4F6EF7', bg: 'rgba(79,110,247,0.1)' },
+          { label: 'Tickets ce mois', value: report.ticketsThisMonth, color: '#A855F7', bg: 'rgba(168,85,247,0.1)' },
+          { label: 'Utilisateurs actifs', value: report.totalUsers, color: '#22C55E', bg: 'rgba(34,197,94,0.1)' },
+          { label: 'Techniciens', value: report.totalTechnicians, color: '#F97316', bg: 'rgba(249,115,22,0.1)' },
+        ].map(s => (
+          <div className="stat-card" key={s.label}>
+            <div className="stat-icon" style={{background:s.bg}}>
+              <Icon.Chart />
+            </div>
+            <div>
+              <div className="stat-value" style={{color:s.color}}>{s.value}</div>
+              <div className="stat-label">{s.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="grid-2" style={{gap:20}}>
+        <div className="card">
+          <div className="card-title" style={{marginBottom:20}}>Répartition par statut</div>
+          {chartData.map(d => (
+            <div key={d.label} className="chart-bar-row">
+              <span className="chart-bar-label">{d.label}</span>
+              <div className="chart-bar-wrap">
+                <div className="chart-bar-fill" style={{
+                  width: d.total > 0 ? `${Math.max((d.value / d.total) * 100, d.value > 0 ? 5 : 0)}%` : '0%',
+                  background: d.color
+                }}>
+                  {d.value > 0 && `${Math.round((d.value / d.total) * 100)}%`}
+                </div>
+              </div>
+              <span className="chart-bar-count">{d.value}</span>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-title" style={{marginBottom:16}}>Résumé hôtel</div>
+          <div style={{fontFamily:'var(--font-display)',fontSize:24,fontWeight:800,color:'var(--text)',marginBottom:4}}>{report.hotelName}</div>
+          <div className="divider" />
+          {[
+            ['Tickets ouverts', report.openTickets, '#EAB308'],
+            ['En cours de traitement', report.inProgressTickets, '#F97316'],
+            ['Résolus', report.resolvedTickets, '#22C55E'],
+            ['Fermés', report.closedTickets, '#6B7280'],
+          ].map(([label, val, color]) => (
+            <div key={label} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+              <span style={{fontSize:13,color:'var(--text2)'}}>{label}</span>
+              <span style={{fontSize:16,fontWeight:700,color}}>{val}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── DASHBOARD PAGE ───────────────────────────────────────────────────────────
+function DashboardPage({ setPage }) {
+  const { user, token } = useAuth();
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get('/tickets', token).then(setTickets).finally(() => setLoading(false));
+  }, [token]);
+
+  const counts = {
+    open: tickets.filter(t => t.status === 'OPEN').length,
+    assigned: tickets.filter(t => t.status === 'ASSIGNED').length,
+    inProgress: tickets.filter(t => t.status === 'IN_PROGRESS').length,
+    resolved: tickets.filter(t => t.status === 'RESOLVED').length,
+    closed: tickets.filter(t => t.status === 'CLOSED').length,
+    total: tickets.length,
+  };
+  const recent = [...tickets].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
+
+  return (
+    <div>
+      <div className="stats-grid">
+        {[
+          { label: 'Total tickets', value: counts.total, color: '#4F6EF7', bg: 'rgba(79,110,247,0.1)', icon: <Icon.Ticket /> },
+          { label: 'Ouverts', value: counts.open, color: '#EAB308', bg: 'rgba(234,179,8,0.1)', icon: <Icon.AlertCircle /> },
+          { label: 'En cours', value: counts.inProgress + counts.assigned, color: '#F97316', bg: 'rgba(249,115,22,0.1)', icon: <Icon.Refresh /> },
+          { label: 'Résolus', value: counts.resolved + counts.closed, color: '#22C55E', bg: 'rgba(34,197,94,0.1)', icon: <Icon.Check /> },
+        ].map(s => (
+          <div className="stat-card" key={s.label}>
+            <div className="stat-icon" style={{background:s.bg,color:s.color}}>{s.icon}</div>
+            <div>
+              <div className="stat-value" style={{color:s.color}}>{loading ? '—' : s.value}</div>
+              <div className="stat-label">{s.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="card-header">
+          <div>
+            <div className="card-title">Tickets récents</div>
+            <div className="card-sub">Les 6 derniers tickets créés</div>
+          </div>
+          <button className="btn btn-ghost btn-sm" onClick={() => setPage('tickets')}>Voir tout <Icon.Arrow /></button>
+        </div>
+        {loading ? <div className="loading-page" style={{height:150}}><span className="spinner" /></div> :
+        recent.length === 0 ? <div className="empty" style={{padding:'30px 0'}}><Icon.Ticket /><p>Aucun ticket</p></div> : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Titre</th><th>Statut</th><th>Assigné à</th><th>Date</th></tr></thead>
+              <tbody>
+                {recent.map(t => (
+                  <tr key={t.id}>
+                    <td><span style={{fontFamily:'var(--font-display)',fontSize:12,color:'var(--text3)',fontWeight:700}}>#{t.id}</span></td>
+                    <td style={{fontWeight:500}}>{t.title}</td>
+                    <td><StatusBadge status={t.status} /></td>
+                    <td style={{fontSize:12,color:'var(--text2)'}}>{t.assignedTo ? `${t.assignedTo.firstName} ${t.assignedTo.lastName}` : '—'}</td>
+                    <td style={{fontSize:12,color:'var(--text3)'}}>{fmtDateShort(t.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── PAGE TITLES ──────────────────────────────────────────────────────────────
+const pageTitles = {
+  dashboard: 'Dashboard',
+  tickets: 'Tickets',
+  users: 'Utilisateurs',
+  hotels: 'Hôtels',
+  reports: 'Rapports',
+};
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function AppInner() {
+  const { user } = useAuth();
+  const defaultPage = () => {
+    if (!user) return 'login';
+    if (user.role === 'SUPER_ADMIN') return 'hotels';
+    if (user.role === 'HOTEL_ADMIN') return 'dashboard';
+    return 'tickets';
+  };
+  const [page, setPage] = useState(defaultPage);
+
+  useEffect(() => { setPage(defaultPage()); }, [user?.role]);
+
+  if (!user) return <LoginPage />;
+
+  return (
+    <div className="app">
+      <Sidebar page={page} setPage={setPage} />
+      <div className="main">
+        <div className="topbar">
+          <h2>{pageTitles[page] || page}</h2>
+          <div className="topbar-actions">
+            <span style={{fontSize:12,color:'var(--text3)'}}>
+              Connecté en tant que <strong style={{color:'var(--text2)'}}>{user.firstName || user.email}</strong>
+            </span>
+          </div>
+        </div>
+        <div className="content">
+          {page === 'dashboard' && <DashboardPage setPage={setPage} />}
+          {page === 'tickets' && <TicketsPage />}
+          {page === 'users' && <UsersPage />}
+          {page === 'hotels' && <HotelsPage />}
+          {page === 'reports' && <ReportsPage />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppInner />
+    </AuthProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

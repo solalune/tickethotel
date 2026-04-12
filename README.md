@@ -31,11 +31,11 @@ Cela démarre :
 mvn spring-boot:run
 ```
 
-L'application démarre sur **http://localhost:8080**
+L'application démarre sur **http://localhost:2626**
 
 ### 3 — Tester
 
-Ouvrez **http://localhost:8080/swagger-ui.html**
+Ouvrez **http://localhost:2626/swagger-ui.html**
 → Vous voyez toutes les routes avec la possibilité de les tester directement.
 
 ---
