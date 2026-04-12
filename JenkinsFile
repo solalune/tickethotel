@@ -15,7 +15,7 @@ pipeline {
   ////////////////////////////////////////////////////////////////////////////
   environment {
     DOCKER_IMAGE = "solalune/ultimate-cicd:${BUILD_NUMBER}"
-    GIT_REPO_NAME = "Formation-Devops"
+    GIT_REPO_NAME = "tickethotel"
     GIT_USER_NAME = "solalune"
     // SONAR_URL vient de Jenkins (global env var)
   }
@@ -40,7 +40,7 @@ pipeline {
     stage('1. Build et Tests (Maven)') {
       steps {
         sh """
-          cd 16-Jenkins-Zero-To-Hero/java-maven-sonar-argocd-helm-k8s/spring-boot-app
+          cd spring-boot-app
           mvn clean package
         """
       }
@@ -53,7 +53,7 @@ pipeline {
       steps {
         withCredentials([string(credentialsId: 'sonarqube', variable: 'SONAR_AUTH_TOKEN')]) {
           sh """
-            cd 16-Jenkins-Zero-To-Hero/java-maven-sonar-argocd-helm-k8s/spring-boot-app
+            cd spring-boot-app
             mvn sonar:sonar \
               -Dsonar.login=$SONAR_AUTH_TOKEN \
               -Dsonar.host.url=${env.SONAR_URL}
@@ -69,7 +69,7 @@ pipeline {
       steps {
         script {
           sh """
-            cd 16-Jenkins-Zero-To-Hero/java-maven-sonar-argocd-helm-k8s/spring-boot-app
+            cd spring-boot-app
             docker build -t ${DOCKER_IMAGE} .
           """
 
@@ -106,9 +106,9 @@ pipeline {
             git config user.name "donaldte"
 
             sed -i "s#image: solalune/ultimate-cicd:.*#image: solalune/ultimate-cicd:${BUILD_NUMBER}#" \
-              16-Jenkins-Zero-To-Hero/java-maven-sonar-argocd-helm-k8s/spring-boot-app-manifests/deployment.yml
+              spring-boot-app-manifests/deployment.yml
 
-            git add 16-Jenkins-Zero-To-Hero/java-maven-sonar-argocd-helm-k8s/spring-boot-app-manifests/deployment.yml
+            git add spring-boot-app-manifests/deployment.yml
 
             if git diff --staged --quiet; then
               echo "Aucun changement → rien à pousser"
