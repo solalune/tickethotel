@@ -40,7 +40,6 @@ pipeline {
     stage('1. Build et Tests (Maven)') {
       steps {
         sh """
-          cd spring-boot-app-manifests
           mvn clean package
         """
       }
