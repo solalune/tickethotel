@@ -17,6 +17,6 @@ spec:
     spec:
       containers:
       - name: tickethotel
-        image: solalune/ultimate-cicd:22
+        image: solalune/ultimate-cicd:8
         ports:
         - containerPort: 8080
