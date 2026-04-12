@@ -2,21 +2,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: spring-boot-app
+  name: tickethotel
   labels:
-    app: spring-boot-app
+    app: tickethotel
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: spring-boot-app
+      app: tickethotel
   template:
     metadata:
       labels:
-        app: spring-boot-app
+        app: tickethotel
     spec:
       containers:
-      - name: spring-boot-app
+      - name: tickethotel
         image: solalune/ultimate-cicd:22
         ports:
         - containerPort: 8080
