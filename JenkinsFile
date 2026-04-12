@@ -52,7 +52,6 @@ pipeline {
       steps {
         withCredentials([string(credentialsId: 'sonarqube', variable: 'SONAR_AUTH_TOKEN')]) {
           sh """
-            cd spring-boot-app-manifests
             mvn sonar:sonar \
               -Dsonar.login=$SONAR_AUTH_TOKEN \
               -Dsonar.host.url=${env.SONAR_URL}
@@ -68,7 +67,6 @@ pipeline {
       steps {
         script {
           sh """
-            cd spring-boot-app-manifests
             docker build -t ${DOCKER_IMAGE} .
           """
 
